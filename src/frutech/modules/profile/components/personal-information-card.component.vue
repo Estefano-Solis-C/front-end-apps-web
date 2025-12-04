@@ -76,23 +76,18 @@ const validate = () => {
   Object.keys(errors).forEach(key => delete errors[key]);
   let isValid = true;
 
-  // Nombre mínimo 3 caracteres
   if (!localProfile.name || localProfile.name.trim().length < 3) {
     errors.name = 'errors.nameLength';
     isValid = false;
   }
 
-  // Teléfono internacional (+ seguido de dígitos)
   if (!/^\+\d+$/.test(localProfile.phoneNumber || '')) {
-    errors.phoneNumber = 'errors.phoneDigits'; // Reusar clave existente
+    errors.phoneNumber = 'errors.phoneDigits';
     isValid = false;
   }
 
-  // Eliminada validación de identificator (campo read-only)
-
-  // Email requerido y formato básico
   const email = localProfile.email || '';
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/; // formato simple
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
   if (!email || !emailRegex.test(email)) {
     errors.email = 'errors.emailInvalid';
     isValid = false;

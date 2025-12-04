@@ -15,10 +15,6 @@ function validateUserProfile({ id, name, email, phoneNumber, identificator, pass
     if (typeof name !== 'string' || name.length < 3) throw new Error('Name must be at least 3 characters long.');
     if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) throw new Error('Invalid email format.');
 
-    // CORRECCIÓN: Actualizamos la validación para aceptar el formato internacional (+)
-    // La expresión regular permite:
-    // 1. Formato internacional: Empieza con '+' seguido de números (^\+\d+$)
-    // 2. Formato antiguo: Exactamente 9 dígitos (^\d{9}$) - Para compatibilidad con datos viejos
     if (!/^(\+\d+|\d{9})$/.test(phoneNumber)) {
         throw new Error('Phone number must start with + (international) or be 9 digits.');
     }

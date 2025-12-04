@@ -47,15 +47,14 @@ function isValidId(id) {
 
 export class AuthApiRepository {
   /**
-   * Realiza login contra API .NET 9.
-   * Endpoint: POST /api/v1/users/sign-in via baseURL /api
+   * Authenticates a user against the .NET 9 API.
+   * Endpoint: POST /api/v1/users/sign-in
    */
   async login(email, password) {
     try {
       const resp = await http.post(`${USERS_ENDPOINT}/sign-in`, { email, password });
       let data = resp?.data;
 
-      // 1) Si data es string, asúmelo como token
       if (typeof data === 'string') {
         const token = data;
         const claims = decodeJwtClaims(token);
@@ -67,18 +66,14 @@ export class AuthApiRepository {
         return user;
       }
 
-      // 2) Normalizar si viene envuelto en { data: {...} }
       const body = data && typeof data === 'object' && data.data && typeof data.data === 'object' ? data.data : (data || {});
 
-      // 3) Token por claves comunes (case-insensitive)
       const keyList = Object.keys(body || {});
       const tokenKey = keyList.find(k => ['token','accesstoken','access_token','jwt','jwttoken','bearertoken','authenticationtoken','value'].includes(k.toLowerCase()));
       let token = tokenKey ? body[tokenKey] : undefined;
 
-      // 4) Token en lugares anidados típicos
       if (!token) token = getCI(getCI(body, 'result') || {}, 'token') || getCI(getCI(body, 'signInResponse') || {}, 'token') || getCI(getCI(body, 'response') || {}, 'token') || getCI(getCI(body, 'user') || {}, 'token');
 
-      // 5) Token en headers Authorization: Bearer xxx
       if (!token) {
         const authHeader = resp?.headers?.authorization || resp?.headers?.Authorization;
         if (typeof authHeader === 'string' && authHeader.toLowerCase().startsWith('bearer ')) {
@@ -86,21 +81,17 @@ export class AuthApiRepository {
         }
       }
 
-      // 6) Búsqueda genérica por patrón/clave token
       if (!token) token = findJwtInObject(body);
 
-      // Preparar user con la mejor info disponible
       const userBody = (getCI(body, 'user') && typeof getCI(body, 'user') === 'object') ? getCI(body, 'user') : body;
       let id = getCI(userBody, 'id') ?? getCI(userBody, 'userId') ?? getCI(userBody, 'user_id');
 
-      // Si hay token y no hay id en body, intentamos extraerlo del JWT
       if (!isValidId(id) && token) {
         const claims = decodeJwtClaims(token);
         const idFromJwt = extractIdFromClaims(claims);
         if (isValidId(idFromJwt)) id = idFromJwt;
       }
 
-      // Aceptar sesión con token o con cookie; sólo requerimos ID válido
       if (!isValidId(id)) {
         const backendMessage = getCI(body, 'message') || getCI(body, 'error') || getCI(body, 'detail') || getCI(body, 'title');
         throw new Error(backendMessage || 'La respuesta de login no incluye un ID de usuario válido.');
@@ -115,7 +106,6 @@ export class AuthApiRepository {
 
       const user = new User({ id, username, email: emailResp, password: '******', phoneNumber, identificator });
 
-      // Si hay token, lo guardamos; si no, asumimos sesión vía cookie (withCredentials)
       if (token) localStorage.setItem('token', token); else localStorage.removeItem('token');
       localStorage.setItem('user', JSON.stringify({ id: user.id, username: user.username, email: user.email }));
       return user;

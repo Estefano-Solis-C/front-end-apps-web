@@ -20,13 +20,11 @@ export class UserProfileApiRepository extends UserProfileRepository {
      * Mapea UserResource (API) a entidad de dominio.
      */
     apiToDomain(api) {
-        // Aceptar PascalCase/camelCase
         const id = api.id ?? api.Id;
         const name = api.userName ?? api.username ?? api.name ?? api.UserName ?? api.Name;
         const email = api.email ?? api.Email;
         const phoneNumber = api.phoneNumber ?? api.PhoneNumber;
         const identificator = api.identificator ?? api.Identificator;
-        // El backend no devolverá password; usamos placeholder para pasar validación del dominio
         const password = '******';
         return new UserProfile({ id: Number(id), name, email, phoneNumber, identificator, password });
     }
@@ -36,7 +34,7 @@ export class UserProfileApiRepository extends UserProfileRepository {
      */
     domainToProfilePayload(entity) {
         return {
-            userName: entity.name, // backend espera UserName
+            userName: entity.name,
             email: entity.email,
             phoneNumber: entity.phoneNumber,
         };
@@ -51,7 +49,6 @@ export class UserProfileApiRepository extends UserProfileRepository {
         const payload = this.domainToProfilePayload(userProfile);
         const resp = await http.put(`${this.endpoint}/${userProfile.id}/profile`, payload);
         const data = resp?.data && typeof resp.data === 'object' ? resp.data : payload;
-        // Si el backend no retorna identificator, preservar el existente para pasar validación del dominio
         if (!('identificator' in data) && !('Identificator' in data)) {
             data.identificator = userProfile.identificator;
         }

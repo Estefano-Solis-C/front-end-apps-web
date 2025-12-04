@@ -78,7 +78,6 @@ const routes = [
             },
         ],
     },
-    // Redirigir cualquier ruta desconocida al login
     { path: '/:pathMatch(.*)*', redirect: '/login' }
 ];
 
@@ -94,7 +93,6 @@ router.beforeEach((to, from, next) => {
     const isAuthenticated = authStore.isAuthenticated;
 
     if (!isPublic && !isAuthenticated) {
-        // CAMBIO: Redirigir al Login si no está autenticado
         return next({ path: '/login' });
     }
 

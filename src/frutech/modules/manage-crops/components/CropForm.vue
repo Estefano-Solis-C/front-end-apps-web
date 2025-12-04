@@ -224,7 +224,6 @@ const validateForm = () => {
     errors.value.harvest_date = $t('manageCrops.validation.harvestDateRequired');
   }
 
-  // Only validate field and days when creating a new crop
   if (!isEditing.value) {
     if (!formData.value.field.trim()) {
       errors.value.field = $t('manageCrops.validation.fieldRequired');

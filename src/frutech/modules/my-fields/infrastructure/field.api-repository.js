@@ -16,22 +16,18 @@ function convertToISO(dateStr) {
     return null;
   }
 
-  // Si ya viene en formato ISO (YYYY-MM-DD), retornarla
   if (/^\d{4}-\d{2}-\d{2}/.test(dateStr)) {
-    return dateStr.split('T')[0]; // Remover hora si existe
+    return dateStr.split('T')[0];
   }
 
-  // Convertir DD/MM/YYYY a YYYY-MM-DD
   const parts = dateStr.split('/');
   if (parts.length === 3) {
     const [day, month, year] = parts;
-    // Validar que sean números válidos
     if (day && month && year && !isNaN(day) && !isNaN(month) && !isNaN(year)) {
       return `${year}-${month.padStart(2, '0')}-${day.padStart(2, '0')}`;
     }
   }
 
-  // Intentar parsear como fecha JavaScript
   try {
     const date = new Date(dateStr);
     if (!isNaN(date.getTime())) {
@@ -41,7 +37,6 @@ function convertToISO(dateStr) {
       return `${year}-${month}-${day}`;
     }
   } catch (e) {
-    console.warn('Error parsing date:', dateStr, e);
   }
 
   return null;
@@ -49,25 +44,24 @@ function convertToISO(dateStr) {
 
 export class FieldApiRepository extends IFieldRepository {
   /**
-   * Obtiene todos los campos del usuario autenticado usando únicamente el endpoint oficial.
+   * Fetches all fields for the authenticated user from the API.
    */
   async getAll() {
     const userRaw = localStorage.getItem('user');
-    if (!userRaw) throw new Error('Usuario no autenticado');
+    if (!userRaw) throw new Error('User not authenticated');
 
     let userId;
     try {
       const parsed = JSON.parse(userRaw);
       userId = parsed?.id;
     } catch {
-      throw new Error('Datos de usuario corruptos');
+      throw new Error('Invalid user data');
     }
 
     if (userId === undefined || userId === null || (typeof userId === 'string' && userId.trim() === '')) {
-      throw new Error('ID de usuario inválido');
+      throw new Error('Invalid user ID');
     }
 
-    // Único intento: endpoint correcto. Si falla se deja que el store maneje el error.
     const response = await http.get(`${FIELDS_ENDPOINT}/user/${userId}`);
     const data = Array.isArray(response.data) ? response.data : [];
     return FieldAssembler.toModels(data);
@@ -78,7 +72,7 @@ export class FieldApiRepository extends IFieldRepository {
       const response = await http.get(`${FIELDS_ENDPOINT}/${id}`);
       return FieldAssembler.toModel(response.data);
     } catch (error) {
-      throw new Error(error.message || 'Error obteniendo campo');
+      throw new Error(error.message || 'Error retrieving field');
     }
   }
 
@@ -87,23 +81,19 @@ export class FieldApiRepository extends IFieldRepository {
       const user = JSON.parse(localStorage.getItem('user') || '{}');
       const userId = fieldData.userId || user.id;
 
-      // Crear FormData con nombres PascalCase que espera el backend .NET
       const formData = new FormData();
       formData.append('Name', fieldData.name);
       formData.append('Location', fieldData.location);
 
-      // El backend espera 'FieldSize' (PascalCase)
       const size = fieldData.size ?? fieldData.fieldSize ?? fieldData.field_size;
       if (size !== undefined && size !== null) {
         formData.append('FieldSize', String(size));
       }
 
-      // UserId en PascalCase
       if (userId !== undefined && userId !== null) {
         formData.append('UserId', String(userId));
       }
 
-      // CRUCIAL: El backend espera 'Image' (PascalCase) como IFormFile
       if (fieldData.imageFile instanceof File || fieldData.imageFile instanceof Blob) {
         formData.append('Image', fieldData.imageFile);
       }
@@ -113,7 +103,7 @@ export class FieldApiRepository extends IFieldRepository {
       });
       return FieldAssembler.toModel(response.data);
     } catch (error) {
-      const message = error?.message || error?.response?.data?.message || 'Error creando campo';
+      const message = error?.message || error?.response?.data?.message || 'Error creating field';
       throw new Error(message);
     }
   }
@@ -124,26 +114,23 @@ export class FieldApiRepository extends IFieldRepository {
       const response = await http.put(`${FIELDS_ENDPOINT}/${id}`, payload);
       return FieldAssembler.toModel(response.data);
     } catch (error) {
-      throw new Error(error.message || 'Error actualizando campo');
+      throw new Error(error.message || 'Error updating field');
     }
   }
 
   /**
-   * Actualiza el historial de progreso de un campo.
-   * @param {number} progressId - El ID del registro de progreso a actualizar
-   * @param {object} progressData - Datos del progreso que pueden incluir:
-   *   - watered: fecha en formato DD/MM/YYYY o booleano
-   *   - fertilized: fecha en formato DD/MM/YYYY o booleano
-   *   - pests: fecha en formato DD/MM/YYYY o booleano
-   * @returns {Promise<object>} - El registro de progreso actualizado
+   * Updates the progress history record for a field.
+   * @param {number} progressId - The ID of the progress record to update
+   * @param {Object} progressData - Progress data containing:
+   *   - watered: date in DD/MM/YYYY format or boolean
+   *   - fertilized: date in DD/MM/YYYY format or boolean
+   *   - pests: date in DD/MM/YYYY format or boolean
+   * @returns {Promise<Object>} The updated progress record
    */
   async updateProgress(progressId, progressData) {
     try {
-      // El backend espera UpdateProgressHistoryResource con propiedades en PascalCase
-      // Las fechas deben estar en formato ISO (YYYY-MM-DD)
       const payload = {};
 
-      // Convertir watered (puede ser fecha DD/MM/YYYY, fecha ISO, o booleano)
       if (progressData.watered !== undefined && progressData.watered !== null) {
         if (typeof progressData.watered === 'boolean') {
           payload.Watered = progressData.watered;
@@ -157,7 +144,6 @@ export class FieldApiRepository extends IFieldRepository {
         payload.Watered = false;
       }
 
-      // Convertir fertilized
       if (progressData.fertilized !== undefined && progressData.fertilized !== null) {
         if (typeof progressData.fertilized === 'boolean') {
           payload.Fertilized = progressData.fertilized;
@@ -171,7 +157,6 @@ export class FieldApiRepository extends IFieldRepository {
         payload.Fertilized = false;
       }
 
-      // Convertir pests
       if (progressData.pests !== undefined && progressData.pests !== null) {
         if (typeof progressData.pests === 'boolean') {
           payload.Pests = progressData.pests;
@@ -188,33 +173,31 @@ export class FieldApiRepository extends IFieldRepository {
       const response = await http.put(`${PROGRESS_ENDPOINT}/${progressId}`, payload);
       return response.data;
     } catch (error) {
-      const message = error?.response?.data?.message || error?.message || 'Error actualizando progreso';
+      const message = error?.response?.data?.message || error?.message || 'Error updating progress';
       throw new Error(message);
     }
   }
 
   /**
-   * Crea una nueva tarea asociada a un campo.
-   * @param {object} taskPayload - Datos de la tarea:
-   *   - fieldId: ID del campo (number)
-   *   - description: Descripción de la tarea (string)
-   *   - dueDate: Fecha de vencimiento en formato ISO YYYY-MM-DD (string)
-   * @returns {Promise<object>} - La tarea creada
+   * Creates a new task associated with a field.
+   * @param {Object} taskPayload - Task data:
+   *   - fieldId: Field ID (number)
+   *   - description: Task description (string)
+   *   - dueDate: Due date in ISO format YYYY-MM-DD (string)
+   * @returns {Promise<Object>} The created task
    */
   async addNewTask(taskPayload) {
     try {
-      // El backend espera CreateTaskResource con propiedades en PascalCase
       const payload = {
         FieldId: Number(taskPayload.fieldId),
         Description: taskPayload.description,
-        DueDate: taskPayload.dueDate // Debe estar en formato ISO
+        DueDate: taskPayload.dueDate
       };
 
-      // Nota: http-common ya tiene baseURL='/api', por lo que '/Tasks' resulta en '/api/Tasks'
       const response = await http.post(TASKS_ENDPOINT, payload);
       return response.data;
     } catch (error) {
-      const message = error?.response?.data?.message || error?.message || 'Error creando tarea';
+      const message = error?.response?.data?.message || error?.message || 'Error creating task';
       throw new Error(message);
     }
   }

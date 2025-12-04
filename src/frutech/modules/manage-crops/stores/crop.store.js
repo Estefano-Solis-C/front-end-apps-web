@@ -31,7 +31,7 @@ export const useCropStore = defineStore('crop', () => {
         } catch (err) {
             error.value = 'Could not load crops.';
             console.error(err);
-            crops.value = []; // limpiar lista para que la UI no se rompa
+            crops.value = [];
         } finally {
             isLoading.value = false;
         }
@@ -63,7 +63,6 @@ export const useCropStore = defineStore('crop', () => {
             });
 
             await repository.create(cropEntity);
-            // Siempre recargar desde el servidor para reflejar IDs reales / resurrecciones
             await fetchCrops();
         } catch (err) {
             error.value = 'Could not create crop.';
@@ -99,8 +98,6 @@ export const useCropStore = defineStore('crop', () => {
             
             await repository.update(currentEntity);
 
-            // Recargar la lista completa desde el servidor para garantizar
-            // que todos los datos calculados y relaciones estén actualizados
             await fetchCrops();
         } catch (err) {
             error.value = 'Could not update crop.';
@@ -144,8 +141,6 @@ export const useCropStore = defineStore('crop', () => {
             
             await repository.update(currentEntity);
 
-            // Recargar la lista completa desde el servidor para garantizar
-            // que todos los datos calculados y relaciones estén actualizados
             await fetchCrops();
         } catch (err) {
             error.value = 'Could not update crop status.';

@@ -47,9 +47,7 @@ const { t, locale } = useI18n({ useScope: 'global' });
  * Respeta la privacidad del usuario.
  */
 const locationDisplay = computed(() => {
-  // Si la ubicación no es pública, mostrar cadena anónima
   if (!layoutStore.isLocationPublic) return t('sidebar.location.anonymous');
-  // Si aún no se ha cargado la ubicación
   if (!layoutStore.userLocation) return t('sidebar.location.loading');
   const { city, country_name } = layoutStore.userLocation;
   if (city && country_name) return `${city}, ${country_name}`;
@@ -124,8 +122,7 @@ a.bg-primary {
 a:not(.bg-primary):hover {
   background-color: rgba(255, 255, 255, 0.1) !important;
 }
-
-/* Estilos para la tarjeta de ubicación */
+<style scoped>
 .location-card {
   display: flex;
   align-items: center;

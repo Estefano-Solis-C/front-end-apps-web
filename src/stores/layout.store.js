@@ -44,14 +44,13 @@ export const useLayoutStore = defineStore('layout', () => {
     }
 
     /**
-     * Fetches the user's location from backend only once per session.
-     * If already fetched, it does nothing to avoid extra network calls.
+     * Fetches the user's location from the backend.
+     * Uses caching to avoid duplicate network requests within the same session.
      */
     async function fetchUserLocation() {
-        if (userLocation.value) return; // cache guard: evita llamadas repetidas
+        if (userLocation.value) return;
         try {
             const { data } = await apiClient.get(LOCATION_ENDPOINT);
-            // Normalizar las claves que vienen del backend
             const city = data?.city ?? data?.City ?? '';
             const country_name = data?.country_name ?? data?.countryName ?? data?.Country ?? '';
 
@@ -59,7 +58,6 @@ export const useLayoutStore = defineStore('layout', () => {
                 userLocation.value = { city, country_name };
             }
         } catch (error) {
-            // Silenciosamente ignorar errores; el UI mostrará "Cargando..." indefinidamente
             console.error('Error fetching user location:', error);
         }
     }

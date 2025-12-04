@@ -78,17 +78,14 @@ const form = reactive({
   password: ''
 });
 
-// Validación simple en tiempo real para que solo ingresen números en el DNI
 const validateNumberInput = (event) => {
   form.identificator = event.target.value.replace(/\D/g, '');
 };
 
 const handleRegister = async () => {
-  authStore.error = null; // Limpiar errores previos
+  authStore.error = null;
   loading.value = true;
 
-  // Nota: La validación estricta (DNI 8 digitos, + en teléfono)
-  // se realiza dentro de la entidad User en el Store/Modelo antes de enviar.
 
   const success = await authStore.register(form);
   loading.value = false;

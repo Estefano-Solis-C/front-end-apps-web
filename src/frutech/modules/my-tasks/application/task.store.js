@@ -103,12 +103,10 @@ export const useTaskStore = defineStore('tasks', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            // Obtener y actualizar la tarea
             const taskEntity = await repository.getById(taskId);
             taskEntity.updateInformation(dataToUpdate.description, dataToUpdate.dueDate, dataToUpdate.field);
             const updatedEntity = await repository.update(taskEntity);
 
-            // Actualizar el estado local
             const index = tasks.value.findIndex((t) => t.id === taskId);
             if (index !== -1) {
                 tasks.value[index] = assembler.toDTO(updatedEntity);
@@ -159,13 +157,10 @@ export const useTaskStore = defineStore('tasks', () => {
         isLoading.value = true;
         error.value = null;
         try {
-            // Eliminar la tarea del backend
             await repository.delete(taskId);
 
-            // Actualizar el estado local
             tasks.value = tasks.value.filter((t) => t.id !== taskId);
 
-            // Refrescar datos del dashboard
             const dashboardStore = useDashboardStore();
             dashboardStore.fetchDashboardData();
 

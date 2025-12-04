@@ -138,24 +138,19 @@ import Badge from 'primevue/badge';
 import Dialog from 'primevue/dialog';
 import { useConfirm } from 'primevue/useconfirm';
 
-// Helper para formatear fechas a DD/MM/YYYY o devolver YYYY-MM-DD si se requiere
 function formatDate(value, mode = 'DMY') {
   if (!value) return '';
   let datePart = String(value);
-  // Cortar tiempo si viene en ISO extendido
   if (datePart.includes('T')) datePart = datePart.split('T')[0];
-  // Si viene en YYYY-MM-DD
   if (/^\d{4}-\d{2}-\d{2}$/.test(datePart)) {
     const [y, m, d] = datePart.split('-');
     return mode === 'DMY' ? `${d}/${m}/${y}` : `${y}-${m}-${d}`;
   }
-  // Si viene en DD/MM/YYYY
   if (/^\d{2}\/\d{2}\/\d{4}$/.test(datePart)) {
     if (mode === 'DMY') return datePart;
     const [d, m, y] = datePart.split('/');
     return `${y}-${m}-${d}`;
   }
-  // Intento genérico de parseo
   try {
     const d = new Date(datePart);
     if (!isNaN(d.getTime())) {

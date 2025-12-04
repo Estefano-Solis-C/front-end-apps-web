@@ -12,10 +12,8 @@ const CROP_FIELDS_ENDPOINT = import.meta.env.VITE_ENDPOINT_CROP_FIELDS;
 function convertToISODate(dateStr) {
     if (!dateStr || typeof dateStr !== 'string') return '';
 
-    // Si ya viene en formato ISO, retornarla
     if (dateStr.includes('-') && dateStr.length === 10) return dateStr;
 
-    // Convertir DD/MM/YYYY a YYYY-MM-DD
     const parts = dateStr.split('/');
     if (parts.length !== 3) return '';
 

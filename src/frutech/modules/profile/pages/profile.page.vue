@@ -101,11 +101,9 @@ onMounted(() => {
 
   userProfileStore.fetchProfile(id);
 
-  // Sincronizar el estado inicial del switch de ubicación con el store
   preferences.location = !!layoutStore.isLocationPublic;
 });
 
-// Mantener el store sincronizado si el usuario cambia el toggle
 watch(() => preferences.location, (val) => {
   layoutStore.toggleLocationPrivacy(val);
 });
